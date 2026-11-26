@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The HARDKISS · Братислава</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120709;--surface:#1f0e14;--text:#f7ece8;--muted:#b89fa3;--accent:#e8394f;--gold:#f2c14e;--line:#472733;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.65 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* Top bar */
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
+padding:calc(14px + env(safe-area-inset-top,0px)) 5vw 14px;background:linear-gradient(#120709cc,transparent)}
+.bar b{font:800 .95rem Unbounded,sans-serif;letter-spacing:.02em}
+.bar nav{display:flex;gap:1.4rem}
+.bar a{color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem;opacity:.85}
+.bar a:hover{opacity:1;color:var(--gold)}
+
+/* Hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;padding:0 5vw 7vw;overflow:hidden;
+background:radial-gradient(100% 70% at 70% 0%,#6a1628,#120709 70%)}
+.hero::before{content:"";position:absolute;inset:0;background:url("https://rfpconcerts.cz/wp-content/uploads/2025/11/The-HARDKISS-by-Polina-Talai-scaled-1.jpg") center 20%/cover no-repeat;
+animation:rise 1.6s ease-out both,drift 26s ease-in-out 1.6s infinite alternate}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#12070966 0%,transparent 35%,#120709e6 82%,var(--bg) 100%)}
+@keyframes rise{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.hero > div{position:relative;z-index:2;width:100%}
+.hero h1{margin:0;font:800 clamp(2.8rem,13.5vw,11rem)/.88 Unbounded,sans-serif;letter-spacing:-.045em;text-shadow:0 6px 40px #000a}
+.hero h1 small{display:block;font:400 clamp(1rem,3.2vw,2rem)/1.2 Unbounded,sans-serif;letter-spacing:.02em;color:var(--gold);margin-top:1.4rem;text-shadow:none}
+.hero p{max-width:36ch;margin:1.4rem 0 1.8rem;color:#e4d3d0;font-size:1.1rem}
+.cta{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn{font:600 1rem Manrope,sans-serif;color:var(--text);background:#120709aa;border:1.5px solid var(--gold);padding:.75rem 1.5rem;border-radius:99px;cursor:pointer;text-decoration:none;backdrop-filter:blur(6px);transition:background .2s,color .2s}
+.btn:hover{background:var(--gold);color:#120709}
+.btn.solid{background:var(--accent);border-color:var(--accent)}
+.btn.solid:hover{background:var(--gold);border-color:var(--gold)}
+
+/* Sections */
+section{max-width:1400px;margin:0 auto;padding:9vw 5vw 3vw}
+.head{display:grid;grid-template-columns:1fr auto;gap:1rem 2rem;align-items:end;margin-bottom:2rem}
+h2{margin:0;font:800 clamp(2rem,7vw,4.6rem)/1 Unbounded,sans-serif;letter-spacing:-.03em}
+.head p{grid-column:1;margin:.3rem 0 0;color:var(--muted)}
+.count{font:800 clamp(2rem,6vw,4rem)/1 Unbounded,sans-serif;color:transparent;-webkit-text-stroke:1.5px var(--accent);grid-row:1;grid-column:2}
+.tools{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-bottom:1.4rem;padding-top:1rem;border-top:1.5px solid var(--line)}
+.tools span{color:var(--muted);font-size:.92rem}
+.grid{columns:3 250px;column-gap:16px}
+.item{break-inside:avoid;margin:0 0 16px;position:relative;border-radius:10px;overflow:hidden;background:var(--surface);transition:transform .3s}
+.item img{display:block;width:100%;height:auto;cursor:zoom-in;transition:transform .5s,filter .3s}
+.item:hover img{transform:scale(1.04)}
+.del{position:absolute;top:10px;right:10px;font:600 .82rem Manrope,sans-serif;color:var(--text);background:#120709d9;border:1px solid var(--line);border-radius:99px;padding:.3rem .8rem;cursor:pointer;opacity:0;transition:opacity .2s}
+.item:hover .del,.item:focus-within .del{opacity:1}
+.del:hover{background:var(--accent)}
+@media(hover:none){.del{opacity:1}}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:3.5rem 1.5rem;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--gold);background:var(--surface);color:var(--text)}
+.drop b{display:block;font:800 1.2rem Unbounded,sans-serif;color:var(--text);margin-bottom:.4rem}
+footer{text-align:center;color:var(--muted);font-size:.92rem;padding:8vw 5vw calc(6vw + env(safe-area-inset-bottom,0px))}
+footer strong{display:block;font:800 1.1rem Unbounded,sans-serif;color:var(--text);margin-bottom:.5rem}
+
+/* Lightbox */
+#lb{position:fixed;inset:0;z-index:20;background:#000f;display:none;align-items:center;justify-content:center;padding:4vw}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:100%;border-radius:6px}
+#lb .x,#lb .n{position:absolute;font:600 1rem Manrope,sans-serif;color:var(--text);background:#ffffff14;border:1px solid #ffffff33;border-radius:99px;cursor:pointer;padding:.6rem 1.1rem}
+#lb .x{top:calc(14px + env(safe-area-inset-top,0px));right:14px}
+#lb .n{top:50%;transform:translateY(-50%);width:48px;height:48px;padding:0;font-size:1.4rem}
+#lb .p{left:12px}#lb .q{right:12px}
+
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.1) translate(-1.5%,-1%)}}
+@keyframes up{from{opacity:0;transform:translateY(70px)}to{opacity:1;transform:none}}
+.ln{display:block;animation:up 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,.2s)}
+.hero h1 small{animation:up 1s cubic-bezier(.2,.8,.2,1) .7s both}
+.hero p{animation:up 1s cubic-bezier(.2,.8,.2,1) .9s both}
+.cta{animation:up 1s cubic-bezier(.2,.8,.2,1) 1.1s both}
+.beams{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;overflow:hidden;opacity:.75}
+.beams i{position:absolute;top:-15%;width:20vw;height:130%;background:linear-gradient(#f2c14e44,transparent 75%);filter:blur(22px);transform-origin:50% 0;animation:sway 8s ease-in-out infinite alternate}
+.beams i:nth-child(1){left:8%;animation-duration:9s;background:linear-gradient(#e8394f66,transparent 75%)}
+.beams i:nth-child(2){left:40%;animation-duration:7s;animation-delay:-3s}
+.beams i:nth-child(3){left:72%;animation-duration:10s;animation-delay:-5s;background:linear-gradient(#e8394f66,transparent 75%)}
+@keyframes sway{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.cue{position:absolute;right:5vw;bottom:7vw;width:2px;height:80px;background:#ffffff33;z-index:2;overflow:hidden}
+.cue::after{content:"";position:absolute;left:0;top:0;width:100%;height:30px;background:var(--gold);animation:cue 2s ease-in-out infinite}
+@keyframes cue{from{transform:translateY(-100%)}to{transform:translateY(300%)}}
+.marq{overflow:hidden;border-block:1.5px solid var(--line);padding:1rem 0;background:var(--bg)}
+.track{display:flex;width:max-content;animation:marquee 34s linear infinite}
+.track span{font:800 clamp(1.4rem,4vw,2.6rem)/1 Unbounded,sans-serif;white-space:pre;color:transparent;-webkit-text-stroke:1.2px var(--gold)}
+.marq:hover .track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-50%)}}
+#prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:30;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--accent),var(--gold))}
+.bar{transition:transform .45s cubic-bezier(.2,.8,.2,1),background .3s}
+.bar.solid{background:#120709ea;backdrop-filter:blur(10px)}
+.bar.hide{transform:translateY(-100%)}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff66 50%,transparent 70%);transform:translateX(-120%)}
+.btn:hover::after{transition:transform .8s;transform:translateX(120%)}
+.btn.solid{animation:pulse 2.8s 2.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #e8394f66}50%{box-shadow:0 0 0 14px #e8394f00}}
+.rv{opacity:0;transform:translateY(36px) scale(.97);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+#lb{display:flex;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+#lb.on{opacity:1;visibility:visible}
+#lb.on img{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media(max-width:600px){.cue{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1!important;transform:none!important}.beams{display:none}html{scroll-behavior:auto}}
+@media(max-width:600px){.bar nav{gap:.9rem}.bar b{display:none}}
+
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;z-index:60;background:var(--surface);border:1.5px solid var(--gold);color:var(--text);padding:.7rem 1.3rem;border-radius:99px;font-weight:600;font-size:.95rem;transition:opacity .3s,transform .3s;pointer-events:none;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+body:not(.admin) .tools,body:not(.admin) .del{display:none}
+.note{color:var(--muted);border:1.5px dashed var(--line);border-radius:10px;padding:3rem 1.5rem;text-align:center}
+
+body.locked{overflow:hidden}
+body.locked>:not(#gate):not(script):not(#toast){visibility:hidden}
+#gate{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:6vw;overflow:auto;background:#120709}
+body.locked.ready #gate{display:flex}
+#gate::before{content:"";position:absolute;inset:-30px;background:url("https://rfpconcerts.cz/wp-content/uploads/2025/11/The-HARDKISS-by-Polina-Talai-scaled-1.jpg") center 20%/cover;filter:blur(14px) brightness(.4);animation:drift 26s ease-in-out infinite alternate}
+#gate::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 40%,transparent,#120709ee)}
+#gate .beams{z-index:1}
+.gcard{position:relative;z-index:2;width:min(430px,100%);background:#1f0e14dd;border:1.5px solid var(--line);border-radius:16px;padding:2.3rem 1.8rem 1.8rem;backdrop-filter:blur(14px);box-shadow:0 30px 80px #000b;animation:up .9s cubic-bezier(.2,.8,.2,1) .15s both}
+.gcard.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.gcard h1{font:800 clamp(1.8rem,7vw,2.5rem)/1 Unbounded,sans-serif;letter-spacing:-.03em;margin:0 0 .7rem}
+.gcard p{color:var(--muted);margin:0 0 1.5rem;font-size:.98rem;line-height:1.5}
+.gcard label{display:block;font-weight:600;font-size:.9rem;margin:0 0 .35rem}
+.fld{position:relative;margin-bottom:1rem}
+.fld input{width:100%;font:400 1rem Manrope,sans-serif;color:var(--text);background:#120709;border:1.5px solid var(--line);border-radius:10px;padding:.8rem 1rem;transition:border-color .2s,box-shadow .2s}
+.fld input.pw{padding-right:5.8rem}
+.fld input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #f2c14e33}
+.eye{position:absolute;right:8px;bottom:8px;border:0;background:transparent;color:var(--muted);font:600 .82rem Manrope,sans-serif;padding:.4rem .7rem;border-radius:99px;cursor:pointer}
+.eye:hover{color:var(--gold)}
+#gerr{min-height:1.4em;color:#ff8a98;font-size:.92rem;margin:0 0 .6rem}
+#gerr.ok{color:#8fe0a8}
+.gcard .btn{width:100%}
+.gcard .btn:disabled{opacity:.6;cursor:wait}
+.gl{display:flex;justify-content:center;gap:.8rem;flex-wrap:wrap;margin-top:1rem}
+.lnk{background:none;border:0;color:var(--gold);font:600 .92rem Manrope,sans-serif;cursor:pointer;padding:.3rem 0}
+.lnk:hover{text-decoration:underline}
+.lo{font:600 .95rem Manrope,sans-serif;color:var(--text);background:none;border:0;cursor:pointer;opacity:.85;padding:0}
+.lo:hover{color:var(--gold);opacity:1}
+.or{text-align:center;color:var(--muted);font-size:.85rem;margin:.9rem 0 .6rem}
+#glink{border-color:var(--line)}
+#glink:hover{border-color:var(--gold)}
+</style>
+</head>
+<body class="locked">
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
+  <form id="gf" class="gcard" novalidate>
+    <h1 id="gt">The HARDKISS</h1>
+    <p>Закрытый фотоальбом из Братиславы. Войдите, чтобы увидеть фото.</p>
+    <div class="fld"><label for="em">Электронная почта</label><input id="em" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required></div>
+    <div class="fld"><label for="pw">Пароль</label><input id="pw" class="pw" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов" required><button type="button" class="eye" id="eye">Показать</button></div>
+    <div id="gerr" role="alert"></div>
+    <button class="btn solid" id="gsub" type="submit">Войти</button>
+    <div class="or">или</div>
+    <button class="btn" id="glink" type="button">Получить ссылку для входа на почту</button>
+    <div class="gl"><button type="button" class="lnk" id="gforgot">Забыли пароль?</button></div>
+  </form>
+</div>
+<div id="prog"></div>
+<div class="bar"><b>The HARDKISS</b><nav><a href="#meet">Meet &amp; Greet</a><a href="#concert">Концерт</a><button class="lo" id="out" type="button">Выйти</button></nav></div>
+
+<header class="hero">
+  <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="cue" aria-hidden="true"></div>
+  <div>
+    <h1><span class="ln">The</span><span class="ln" style="--d:.4s">HARDKISS</span><small>Братислава, Словакия</small></h1>
+    <p>Мой личный фотоальбом: встреча с группой и концерт, который хочется помнить всегда.</p>
+    <div class="cta"><a class="btn solid" href="#meet">Meet &amp; Greet</a><a class="btn" href="#concert">Концерт</a></div>
+  </div>
+</header>
+<div class="marq" aria-hidden="true"><div class="track"><span>THE HARDKISS ✦ БРАТИСЛАВА ✦ MEET &amp; GREET ✦ КОНЦЕРТ ✦ THE HARDKISS ✦ БРАТИСЛАВА ✦ MEET &amp; GREET ✦ КОНЦЕРТ ✦ </span><span>THE HARDKISS ✦ БРАТИСЛАВА ✦ MEET &amp; GREET ✦ КОНЦЕРТ ✦ THE HARDKISS ✦ БРАТИСЛАВА ✦ MEET &amp; GREET ✦ КОНЦЕРТ ✦ </span></div></div>
+
+<section id="meet">
+  <div class="head"><h2>Meet &amp; Greet</h2><div class="count" id="c-meet">0</div><p>Встреча с группой перед концертом</p></div>
+  <div class="tools"><button class="btn" data-add="meet">Добавить фото</button><span>Можно выбрать сразу несколько или перетащить файлы в область ниже</span></div>
+  <div class="grid" id="g-meet"></div>
+</section>
+
+<section id="concert">
+  <div class="head"><h2>Концерт</h2><div class="count" id="c-concert">0</div><p>Лучшие моменты вечера</p></div>
+  <div class="tools"><button class="btn" data-add="concert">Добавить фото</button><span>Можно выбрать сразу несколько или перетащить файлы в область ниже</span></div>
+  <div class="grid" id="g-concert"></div>
+</section>
+
+<footer><strong>Спасибо за этот вечер</strong>Фото хранятся в облаке и доступны с любого устройства.</footer>
+
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div id="lb" role="dialog" aria-label="Просмотр фото">
+  <button class="x" id="x">Закрыть</button>
+  <button class="n p" id="p" aria-label="Назад">‹</button>
+  <img alt="">
+  <button class="n q" id="q" aria-label="Вперёд">›</button>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getStorage,ref,listAll,getDownloadURL,uploadBytes,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import {getAnalytics,isSupported} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,fetchSignInMethodsForEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyCrvsHSOBhaixCbYqX098ny0FzMgdSqyB0",
+  authDomain:"thehardkiss-concert-bratislava.firebaseapp.com",
+  projectId:"thehardkiss-concert-bratislava",
+  storageBucket:"thehardkiss-concert-bratislava.firebasestorage.app",
+  messagingSenderId:"513701803969",
+  appId:"1:513701803969:web:a047b7fc4373d6797be140",
+  measurementId:"G-F894YSRFJ1"
+};
+const app=initializeApp(firebaseConfig),storage=getStorage(app),auth=getAuth(app);
+isSupported().then(ok=>{if(ok)getAnalytics(app)}).catch(()=>{});
+
+const admin=location.hash==='#admin';
+document.body.classList.toggle('admin',admin);
+addEventListener('hashchange',()=>location.reload());
+
+let target='meet',cur=[],idx=0;
+const file=document.getElementById('file'),lb=document.getElementById('lb'),lbi=lb.querySelector('img'),toastEl=document.getElementById('toast');
+const label={meet:'Meet & Greet',concert:'концерт'};
+let tt;function toast(m,keep){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);if(!keep)tt=setTimeout(()=>toastEl.classList.remove('on'),3500)}
+
+async function load(s){
+  const r=await listAll(ref(storage,s));
+  const items=await Promise.all(r.items.map(async i=>({path:i.fullPath,name:i.name,url:await getDownloadURL(i)})));
+  return items.sort((a,b)=>a.name.localeCompare(b.name));
+}
+async function shrink(f){
+  try{const b=await createImageBitmap(f),k=Math.min(1,2400/Math.max(b.width,b.height));
+    if(k===1&&f.size<2e6&&f.type==='image/jpeg')return f;
+    const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
+    c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.86));
+  }catch(e){return f}
+}
+async function addFiles(files,s){
+  const imgs=[...files].filter(f=>f.type.startsWith('image/'));if(!imgs.length)return;
+  let ok=0;
+  for(let n=0;n<imgs.length;n++){
+    toast('Загрузка '+(n+1)+' из '+imgs.length+'…',true);
+    try{
+      const blob=await shrink(imgs[n]);
+      const ext=blob.type==='image/jpeg'?'jpg':(imgs[n].name.split('.').pop()||'jpg');
+      await uploadBytes(ref(storage,s+'/'+Date.now()+'-'+n+'.'+ext),blob,{contentType:blob.type||'image/jpeg'});ok++;
+    }catch(e){console.error(e);toast('Ошибка загрузки. Проверьте правила Firebase Storage.');}
+  }
+  if(ok){toast('Загружено: '+ok);render()}
+}
+async function render(){
+  let data;
+  try{data=await Promise.all(['meet','concert'].map(load))}
+  catch(e){console.error(e);data=[[],[]];toast('Не удалось загрузить фото. Проверьте Storage и его правила.')}
+  ['meet','concert'].forEach((s,k)=>{
+    const list=data[k],g=document.getElementById('g-'+s);g.innerHTML='';
+    const c=document.getElementById('c-'+s);c.dataset.n=list.length;if(c.dataset.seen)tween(c,list.length);
+    const srcs=list.map(p=>p.url);
+    list.forEach((p,n)=>{
+      const f=document.createElement('figure');f.className='item rv';f.style.margin='0 0 16px';
+      f.style.setProperty('--d',(n%6*.07)+'s');io.observe(f);
+      const i=document.createElement('img');i.src=p.url;i.alt='Фото: '+label[s];i.loading='lazy';
+      i.onclick=()=>show(srcs,n);
+      f.append(i);
+      if(admin){const d=document.createElement('button');d.className='del';d.textContent='Удалить';
+        d.onclick=async()=>{if(confirm('Удалить это фото?')){try{await deleteObject(ref(storage,p.path));render()}catch(e){toast('Не удалось удалить фото.')}}};
+        f.append(d)}
+      g.append(f);
+    });
+    g.parentNode.querySelectorAll('.drop,.note').forEach(n=>n.remove());
+    const box=document.createElement('div');box.classList.add('rv');io.observe(box);
+    if(admin){
+      box.className='drop rv';box.tabIndex=0;
+      box.innerHTML='<b>'+(list.length?'Добавить ещё':'Пока пусто')+'</b>Перетащите фото сюда или нажмите, чтобы выбрать';
+      box.onclick=()=>{target=s;file.click()};
+      box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();box.click()}};
+      box.ondragover=e=>{e.preventDefault();box.classList.add('over')};
+      box.ondragleave=()=>box.classList.remove('over');
+      box.ondrop=e=>{e.preventDefault();box.classList.remove('over');addFiles(e.dataTransfer.files,s)};
+      g.after(box);
+    }else if(!list.length){box.className='note rv';box.textContent='Фото скоро появятся.';g.after(box)}
+  });
+}
+function show(list,i){cur=list;idx=(i+list.length)%list.length;lbi.src=cur[idx];lbi.style.animation='none';void lbi.offsetWidth;lbi.style.animation='';lb.classList.add('on')}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{target=b.dataset.add;file.click()});
+file.onchange=()=>{addFiles(file.files,target);file.value=''};
+document.getElementById('x').onclick=()=>lb.classList.remove('on');
+document.getElementById('p').onclick=()=>show(cur,idx-1);
+document.getElementById('q').onclick=()=>show(cur,idx+1);
+lb.onclick=e=>{if(e.target===lb)lb.classList.remove('on')};
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;
+  if(e.key==='Escape')lb.classList.remove('on');
+  if(e.key==='ArrowLeft')show(cur,idx-1);if(e.key==='ArrowRight')show(cur,idx+1)});
+
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tween(el,to){const from=+el.textContent||0;if(from===to||reduce){el.textContent=to;return}
+  const t0=performance.now(),d=900;(function f(t){const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target;
+  el.classList.add('in');io.unobserve(el);
+  if(el.classList.contains('count')){el.dataset.seen=1;tween(el,+el.dataset.n||0)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+document.querySelectorAll('.head,.tools,footer,.count').forEach(e=>{if(!e.classList.contains('count'))e.classList.add('rv');io.observe(e)});
+const bar=document.querySelector('.bar'),prog=document.getElementById('prog');let ly=0;
+addEventListener('scroll',()=>{const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
+  prog.style.transform='scaleX('+(h>0?y/h:0)+')';bar.classList.toggle('solid',y>40);bar.classList.toggle('hide',y>ly&&y>300);ly=y},{passive:true});
+/* ---- Вход ---- */
+const gf=document.getElementById('gf'),ge=document.getElementById('gerr'),gs=document.getElementById('gsub'),
+  emI=document.getElementById('em'),pwI=document.getElementById('pw');
+const errs={'auth/invalid-credential':'Неверный email или пароль.','auth/invalid-email':'Проверьте адрес электронной почты.','auth/user-not-found':'Аккаунт не найден.','auth/wrong-password':'Неверный пароль.','auth/email-already-in-use':'Этот email уже зарегистрирован. Попробуйте войти.','auth/weak-password':'Пароль слишком короткий: нужно минимум 6 символов.','auth/too-many-requests':'Слишком много попыток. Подождите немного и повторите.','auth/network-request-failed':'Нет соединения с интернетом.','auth/operation-not-allowed':'Вход по email не включён в Firebase Authentication.','auth/missing-password':'Введите пароль.','auth/missing-email':'Введите email.','auth/admin-restricted-operation':'Этот email не найден в системе.','auth/invalid-action-code':'Ссылка недействительна или уже использована. Запросите новую.','auth/expired-action-code':'Срок действия ссылки истёк. Запросите новую.','auth/unauthorized-continue-uri':'Адрес сайта не добавлен в Authorized domains в Firebase.','auth/invalid-continue-uri':'Некорректный адрес сайта для ссылки входа.'};
+function setErr(t,ok){ge.textContent=t||'';ge.classList.toggle('ok',!!ok);if(t&&!ok){gf.classList.remove('shake');void gf.offsetWidth;gf.classList.add('shake')}}
+document.getElementById('eye').onclick=e=>{const h=pwI.type==='password';pwI.type=h?'text':'password';e.currentTarget.textContent=h?'Скрыть':'Показать'};
+gf.onsubmit=async e=>{e.preventDefault();const em=emI.value.trim(),p=pwI.value;
+  if(!em||!p){setErr('Введите email и пароль.');return}
+  gs.disabled=true;setErr('');
+  try{await signInWithEmailAndPassword(auth,em,p)}
+  catch(er){console.error(er);setErr(errs[er.code]||'Не удалось войти. Попробуйте ещё раз.')}
+  gs.disabled=false};
+document.getElementById('gforgot').onclick=async()=>{const em=emI.value.trim();
+  if(!em){setErr('Введите email, и мы отправим письмо для сброса пароля.');emI.focus();return}
+  try{await sendPasswordResetEmail(auth,em);setErr('Письмо для сброса пароля отправлено на '+em+'.',true)}
+  catch(er){console.error(er);setErr(er.code==='auth/user-not-found'?'Этот email не найден в системе.':er.code==='auth/invalid-email'?'Проверьте адрес электронной почты.':errs[er.code]||'Не удалось отправить письмо.')}};
+document.getElementById('out').onclick=()=>signOut(auth);
+
+/* ---- Вход по одноразовой ссылке ---- */
+const SITE_URL=''; // публичный адрес сайта, например 'https://thehardkiss-concert-bratislava.web.app/' (должен быть в Authorized domains). Пусто = текущий адрес
+const lkB=document.getElementById('glink'),here=location.href.split('#')[0].split('?')[0],pageUrl=SITE_URL||(/^https?:/.test(here)?here:'');
+lkB.onclick=async()=>{
+  const em=emI.value.trim();
+  if(!em){setErr('Введите email, и мы отправим ссылку для входа.');emI.focus();return}
+  if(!pageUrl){setErr('Ссылку нельзя отправить, пока сайт открыт как файл. Загрузите сайт на хостинг (например, Firebase Hosting) и откройте по адресу https://… или впишите адрес в SITE_URL внутри кода.');return}
+  lkB.disabled=true;setErr('');
+  try{
+    let known=true;
+    try{known=(await fetchSignInMethodsForEmail(auth,em)).length>0}catch(e){console.warn(e)}
+    await sendSignInLinkToEmail(auth,em,{url:pageUrl,handleCodeInApp:true});
+    try{localStorage.setItem('hkEmail',em)}catch(e){}
+    setErr(known?'Ссылка для входа отправлена на '+em+'. Откройте письмо и перейдите по ссылке. Если письма нет, проверьте папку «Спам».':'Если email '+em+' есть в системе, ссылка уже отправлена. Откройте письмо и перейдите по ссылке. Проверьте папку «Спам».',true);
+  }catch(er){console.error(er);setErr((er.code==='auth/invalid-email'?'Проверьте адрес электронной почты.':errs[er.code]||'Не удалось отправить ссылку.')+(er.code?' ['+er.code+']':''))}
+  lkB.disabled=false;
+};
+(async()=>{
+  if(!isSignInWithEmailLink(auth,location.href))return;
+  let em=null;try{em=localStorage.getItem('hkEmail')}catch(e){}
+  if(!em)em=prompt('Подтвердите email, на который пришла ссылка:');
+  if(!em)return;
+  try{await signInWithEmailLink(auth,em.trim(),location.href);try{localStorage.removeItem('hkEmail')}catch(e){}}
+  catch(er){console.error(er);setErr(errs[er.code]||'Не удалось войти по ссылке.')}
+  try{history.replaceState(null,'',here)}catch(e){}
+})();
+onAuthStateChanged(auth,u=>{
+  document.body.classList.add('ready');
+  if(u){document.body.classList.remove('locked');pwI.value='';render()}
+  else{document.body.classList.add('locked');['meet','concert'].forEach(k=>{document.getElementById('g-'+k).innerHTML=''})}
+});
+</script>
+</body>
+</html>
