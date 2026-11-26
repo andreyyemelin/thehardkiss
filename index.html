@@ -149,6 +149,21 @@ body.locked.ready #gate{display:flex}
 .play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .play::before{content:"\25B6";width:68px;height:68px;border-radius:50%;background:#120709b8;border:1.5px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:1.4rem;padding-left:4px;transition:transform .3s,background .3s}
 .item:hover .play::before{transform:scale(1.1);background:#e8394fcc}
+.folder{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2rem;padding:2.4rem 2.6rem;border-radius:20px;text-decoration:none;color:var(--text);overflow:hidden;
+background:radial-gradient(90% 140% at 0% 0%,#5b1424aa,transparent 60%),linear-gradient(135deg,#2a1219,#1a0b10);border:1.5px solid var(--line);
+transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .4s}
+.folder::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,#f2c14e24 50%,transparent 65%);transform:translateX(-120%)}
+.folder:hover::after{transition:transform 1s;transform:translateX(120%)}
+.folder:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 22px 60px #e8394f33}
+.fic{width:96px;height:80px;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.folder h3{font:800 clamp(1.3rem,3.4vw,2rem)/1.15 Unbounded,sans-serif;margin:0 0 .6rem;letter-spacing:-.02em}
+.folder p{margin:0;color:var(--muted);max-width:46ch}
+.go{display:inline-flex;align-items:center;gap:.7rem;background:var(--accent);color:#fff;font-weight:600;padding:.9rem 1.5rem;border-radius:99px;white-space:nowrap;transition:background .3s,color .3s}
+.go svg{transition:transform .3s}
+.folder:hover .go{background:var(--gold);color:#120709}
+.folder:hover .go svg{transform:translateX(5px)}
+@media(max-width:760px){.folder{grid-template-columns:1fr;padding:1.8rem;gap:1.2rem}.go{justify-self:start}}
 </style>
 </head>
 <body class="locked">
@@ -181,9 +196,12 @@ body.locked.ready #gate{display:flex}
 <div class="marq" aria-hidden="true"><div class="track"><span>THE HARDKISS ✦ БРАТИСЛАВА ✦ MEET &amp; GREET ✦ КОНЦЕРТ ✦ THE HARDKISS ✦ БРАТИСЛАВА ✦ MEET &amp; GREET ✦ КОНЦЕРТ ✦ </span><span>THE HARDKISS ✦ БРАТИСЛАВА ✦ MEET &amp; GREET ✦ КОНЦЕРТ ✦ THE HARDKISS ✦ БРАТИСЛАВА ✦ MEET &amp; GREET ✦ КОНЦЕРТ ✦ </span></div></div>
 
 <section id="meet">
-  <div class="head"><h2>Meet &amp; Greet</h2><div class="count" id="c-meet">0</div><p>Встреча с группой перед концертом</p></div>
-  <div class="tools"><button class="btn" data-add="meet">Добавить фото</button><span>Можно выбрать сразу несколько или перетащить файлы в область ниже</span></div>
-  <div class="grid" id="g-meet"></div>
+  <div class="head"><h2>Meet &amp; Greet</h2><p>Встреча с группой перед концертом</p></div>
+  <a class="folder" href="https://drive.google.com/drive/folders/1kaMn5AzysYMG2xiUJeAbxn8pZnCU_taO?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="Открыть папку с фото и видео с Meet &amp; Greet в Google Drive">
+    <svg class="fic" viewBox="0 0 96 80" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c14e"/><stop offset="1" stop-color="#e8394f"/></linearGradient></defs><path d="M6 14a8 8 0 0 1 8-8h22l10 12h36a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8z" fill="url(#fg)"/><path d="M6 32h84v30a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8z" fill="#120709" opacity=".28"/></svg>
+    <div><h3>Фото и видео с Meet &amp; Greet</h3><p>Все файлы лежат в общей папке Google Drive. Откройте её, чтобы смотреть и скачивать в оригинальном качестве.</p></div>
+    <span class="go">Открыть папку <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </a>
 </section>
 
 <section id="concert">
@@ -192,7 +210,7 @@ body.locked.ready #gate{display:flex}
   <div class="grid" id="g-concert"></div>
 </section>
 
-<footer><strong>Спасибо за этот вечер</strong>Фото хранятся в облаке и доступны с любого устройства.<br><small style="opacity:.5">Версия 13</small></footer>
+<footer><strong>Спасибо за этот вечер</strong>Фото хранятся в облаке и доступны с любого устройства.<br><small style="opacity:.5">Версия 14</small></footer>
 
 <div id="toast" role="status"></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
@@ -257,21 +275,14 @@ async function addFiles(files,s){
   }
   if(ok){toast('Загружено: '+ok);render()}
 }
-const MEDIA=[
-  {u:'https://preview-eu.wetransfer.net/album/17c43be335389afaed5e5b67de515a3c20261126203338/hl-80012245406/default/preview.webp?Expires=1795746935&Key-Pair-Id=K2SVF85QSYV5SB&Signature=jjdJR3VBCGAg1yuhI0uET4j7zIdzPYST-fj7aU8vNes53Sr4v2h1whFQNjaOPisCelDtJHE9npBhvUhZbXRDgH6-aWDuyMowO-Nx8WaYK08YEZ~Tscz4-EinKmqi-K47qXM~Jm0vk2BUIgH5a1NRpOVZ-QGwcVdWgTQpzZkGQ3VkRXS0e9vr6ym5Ht9E2AfN~p0wvU5qFBCdtx-PFph6MWJRzvUimKmLM2xpptcXXU1LRz-y7OprCy127MWpGJYcTrcfM4HcWCHMgkwmIc7Ono2GdoCaYI5GLK0xbesOSJKMre3f3t5KKCTd4B9p9sSa6vxpg2EY1Y3gvxycYUpP2g__',video:false},
-  {u:'https://preview-eu.wetransfer.net/album/17c43be335389afaed5e5b67de515a3c20261126203338/hl-80012245407/default/preview.webp?Expires=1795746935&Key-Pair-Id=K2SVF85QSYV5SB&Signature=MBf4GmxmWOSLqnxD6oGuZmj3D6PhYIcd8ah7RHXC2WxgVeSDW15Z47kw~bnx2a0e-Lj5naXSC207w9VzDdu3YvQnreT-o0lINxuMIhEgUGaJxUH~CG1ybKOZhM9SpJ5ZfllPdkgrz1tBYeot8ME~hbNdnCQdc-oLUXkH2DT4Fq9SXXmQZNGdAOxicqrZW5lxLvjE2LPHWbtpvvsNpJWAVB20ie20CEKcyTvTTm7DEuis~25YAlc-wjXfi6WfNxc~MvQesXWxortFTWpyGIXjQe2~03Ax23vCHVi3a9N034L1Yyr0hOaArPyPdZ-U9uYYI58EUl56j-eqGnTwFBUoig__',video:false},
-  {u:'https://preview-eu.wetransfer.net/album/17c43be335389afaed5e5b67de515a3c20261126203338/hl-80012245405/default/preview.webp?Expires=1795746935&Key-Pair-Id=K2SVF85QSYV5SB&Signature=dHAkHowaAynBHxLJP1I-MOkGSpEdWTJm4O8~iPEWGzZQWoj1PN-t5KMWDlq-zeNG1fNR7YWa3xbzNcoLgqc1efNpoaNFBerkaRwhpCezyF0IBWIXVVG9DG5xSop6W4L4AK10YubX0gB3WVAbAC53-XmmaWDqOt7z8tEnVNVuy~jbbTuiTTCBxLrigedroCrLJOQQHJg0Qyjvq7s4228dG9kIR1lyR7D41LTLn0RFHVlISs0WzR~Cp~APYoLQKW0id9GqAAgBsJlJ3FO9qoN8gHXndiiL9sUp5ispMkKU7mB5gjZBQ3SUs-a6BO0OWSezaCAs4WQKAsv~Zfd89BS2kA__',video:false},
-  {u:'https://preview-eu.wetransfer.net/album/17c43be335389afaed5e5b67de515a3c20261126203338/hl-80012245408/default/preview.webp?Expires=1795746935&Key-Pair-Id=K2SVF85QSYV5SB&Signature=K9C4PuGqYtCcu4a700tfr2PRCbfErQgwQ1OMlI8OQ34uU27S5amSx5vyPHjLeMJof5gcQGow7aUHoTafxOZwzBh6sGzOS2~4mNSUD~~6Iezu8g97LUaUxd-L1Mm--sl9RQoe7hccnFoPMUaHwxygsZVfmu7Oh34LKHMxfjD--KBa8-JU3vKj5-FSU2JEePebU44haj6LZtJ2ALmgN~lEESa4GNqLCnc9KAMmZsPFdDzuLg6R0ddV3XokLLQKHbO-19MNI8UefRISmjDzueyucnNIDc0ulNbRuUyfw6JLcPxG9R~sePRrvGjWuXmKVYYoHdkZrFAtvovk8HOrXVZkjA__',video:false},
-  {u:'https://preview-eu.wetransfer.net/album/17c43be335389afaed5e5b67de515a3c20261126203338/hl-80012245404/default/preview.mp4?Expires=1795746945&Key-Pair-Id=K2SVF85QSYV5SB&Signature=O7tDM8TjdUoI4T3aDR3GZ1-BgIJILfTefEabIKMXO2ztTg6I9oecyeTr7bT~QCPMQesVEcfgJomCj65N-uZ8VPq9hvCX-9YiP4kblxu40hBmBOZ-m76itveguPP7hqzNvBXBGCEVaxzq3~JzVxjmJfpkKXtVHM~oEDckZEHsISRkJQGmJZaLheFfU9KmHl~KSmhKf-RcujFD1Fdvq80zVsXYtTDZeHJKCLH3v5HLb5wYjqFeg9tn0NYJEGb3Q~U9byyH3P676DM4atkWUST2kEK9n3l1jcy4m5Rtk8VO5k~gg5HOLRiWjsOJrn7epDsrF0vh3rDv5Ou~-s2VG~vDkw__',video:true}
-];
 const PH='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='100%' height='100%' fill='#1f0e14'/><text x='50%' y='50%' fill='#b89fa3' font-family='sans-serif' font-size='16' text-anchor='middle'>Файл недоступен</text></svg>");
 async function render(){
   let data;
   try{data=await Promise.all(['meet','concert'].map(load))}
   catch(e){console.error(e);data=[[],[]];toast('Не удалось загрузить фото. Проверьте Storage и его правила.')}
   ['meet','concert'].forEach((s,k)=>{
-    const drive=s==='meet'?MEDIA.map(d=>({drive:true,video:d.video,url:d.u,full:d.u})):[];
-    const list=drive.concat(data[k].map(p=>({...p,full:p.url}))),g=document.getElementById('g-'+s);g.innerHTML='';
+    if(s==='meet')return;
+    const list=data[k].map(p=>({...p,full:p.url})),g=document.getElementById('g-'+s);g.innerHTML='';
     const c=document.getElementById('c-'+s);c.dataset.n=list.length;if(c.dataset.seen)tween(c,list.length);
     const srcs=list.map(p=>({src:p.full,video:!!p.video}));
     list.forEach((p,n)=>{
@@ -322,7 +333,7 @@ function tween(el,to){const from=+el.textContent||0;if(from===to||reduce){el.tex
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target;
   el.classList.add('in');io.unobserve(el);
   if(el.classList.contains('count')){el.dataset.seen=1;tween(el,+el.dataset.n||0)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
-document.querySelectorAll('.head,.tools,footer,.count').forEach(e=>{if(!e.classList.contains('count'))e.classList.add('rv');io.observe(e)});
+document.querySelectorAll('.head,.tools,footer,.count,.folder').forEach(e=>{if(!e.classList.contains('count'))e.classList.add('rv');io.observe(e)});
 const bar=document.querySelector('.bar'),prog=document.getElementById('prog');let ly=0;
 addEventListener('scroll',()=>{const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
   prog.style.transform='scaleX('+(h>0?y/h:0)+')';bar.classList.toggle('solid',y>40);bar.classList.toggle('hide',y>ly&&y>300);ly=y},{passive:true});
@@ -373,7 +384,7 @@ lkB.onclick=async()=>{
 onAuthStateChanged(auth,u=>{
   document.body.classList.add('ready');
   if(u){document.body.classList.remove('locked');pwI.value='';render()}
-  else{document.body.classList.add('locked');['meet','concert'].forEach(k=>{document.getElementById('g-'+k).innerHTML=''})}
+  else{document.body.classList.add('locked');const gc=document.getElementById('g-concert');if(gc)gc.innerHTML=''}
 });
 </script>
 </body>
