@@ -337,7 +337,7 @@ lkB.onclick=async()=>{
     await sendSignInLinkToEmail(auth,em,{url:pageUrl,handleCodeInApp:true});
     try{localStorage.setItem('hkEmail',em)}catch(e){}
     setErr(known?'Ссылка для входа отправлена на '+em+'. Откройте письмо и перейдите по ссылке. Если письма нет, проверьте папку «Спам».':'Если email '+em+' есть в системе, ссылка уже отправлена. Откройте письмо и перейдите по ссылке. Проверьте папку «Спам».',true);
-  }catch(er){console.error(er);setErr((er.code==='auth/invalid-email'?'Проверьте адрес электронной почты.':errs[er.code]||'Не удалось отправить ссылку.')+(er.code?' ['+er.code+']':''))}
+  }catch(er){console.error(er);setErr((er.code==='auth/invalid-email'?'Проверьте адрес электронной почты.':errs[er.code]||'Не удалось отправить ссылку.'))}
   lkB.disabled=false;
 };
 (async()=>{
