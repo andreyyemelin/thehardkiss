@@ -144,6 +144,10 @@ body.locked.ready #gate{display:flex}
 .or{text-align:center;color:var(--muted);font-size:.85rem;margin:.9rem 0 .6rem}
 #glink{border-color:var(--line)}
 #glink:hover{border-color:var(--gold)}
+#lbf{display:none;width:min(94vw,1100px);height:min(82vh,640px);border:0;border-radius:8px;background:#000}
+.play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.play::before{content:"\25B6";width:68px;height:68px;border-radius:50%;background:#120709b8;border:1.5px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:1.4rem;padding-left:4px;transition:transform .3s,background .3s}
+.item:hover .play::before{transform:scale(1.1);background:#e8394fcc}
 </style>
 </head>
 <body class="locked">
@@ -195,6 +199,7 @@ body.locked.ready #gate{display:flex}
   <button class="x" id="x">Закрыть</button>
   <button class="n p" id="p" aria-label="Назад">‹</button>
   <img alt="">
+  <iframe id="lbf" title="Видео" allow="autoplay; fullscreen" allowfullscreen></iframe>
   <button class="n q" id="q" aria-label="Вперёд">›</button>
 </div>
 
@@ -221,7 +226,7 @@ document.body.classList.toggle('admin',admin);
 addEventListener('hashchange',()=>location.reload());
 
 let target='meet',cur=[],idx=0;
-const file=document.getElementById('file'),lb=document.getElementById('lb'),lbi=lb.querySelector('img'),toastEl=document.getElementById('toast');
+const file=document.getElementById('file'),lb=document.getElementById('lb'),lbi=lb.querySelector('img'),lbf=document.getElementById('lbf'),toastEl=document.getElementById('toast');
 const label={meet:'Meet & Greet',concert:'концерт'};
 let tt;function toast(m,keep){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);if(!keep)tt=setTimeout(()=>toastEl.classList.remove('on'),3500)}
 
@@ -251,21 +256,33 @@ async function addFiles(files,s){
   }
   if(ok){toast('Загружено: '+ok);render()}
 }
+const DRIVE=[
+  {id:'1M0kcit_95xlvq-Qn3R9C2FkDSCZuudj3',video:true},
+  {id:'1W1dlfQtISBE8CCrQ_YrjKw14FaqQQuQx'},
+  {id:'1wZkQcLHe46JBw-QJ8DYH0QIMFxIOHEo0'},
+  {id:'1YG3YvDI3e3qt6qR5ImtCsiml1JD7LbqL'},
+  {id:'1NJON-pk__I04JHKF1_TR2C8jB9Nv253K'}
+];
+const thumb=(id,w)=>'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w;
+const PH='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='100%' height='100%' fill='#1f0e14'/><text x='50%' y='50%' fill='#b89fa3' font-family='sans-serif' font-size='16' text-anchor='middle'>Файл недоступен</text></svg>");
 async function render(){
   let data;
   try{data=await Promise.all(['meet','concert'].map(load))}
   catch(e){console.error(e);data=[[],[]];toast('Не удалось загрузить фото. Проверьте Storage и его правила.')}
   ['meet','concert'].forEach((s,k)=>{
-    const list=data[k],g=document.getElementById('g-'+s);g.innerHTML='';
+    const drive=s==='meet'?DRIVE.map(d=>({drive:true,video:!!d.video,url:thumb(d.id,1200),full:d.video?'https://drive.google.com/file/d/'+d.id+'/preview':thumb(d.id,2400)})):[];
+    const list=drive.concat(data[k].map(p=>({...p,full:p.url}))),g=document.getElementById('g-'+s);g.innerHTML='';
     const c=document.getElementById('c-'+s);c.dataset.n=list.length;if(c.dataset.seen)tween(c,list.length);
-    const srcs=list.map(p=>p.url);
+    const srcs=list.map(p=>({src:p.full,video:!!p.video}));
     list.forEach((p,n)=>{
       const f=document.createElement('figure');f.className='item rv';f.style.margin='0 0 16px';
       f.style.setProperty('--d',(n%6*.07)+'s');io.observe(f);
       const i=document.createElement('img');i.src=p.url;i.alt='Фото: '+label[s];i.loading='lazy';
       i.onclick=()=>show(srcs,n);
+      i.onerror=()=>{i.onerror=null;i.src=PH};
       f.append(i);
-      if(admin){const d=document.createElement('button');d.className='del';d.textContent='Удалить';
+      if(p.video){const pl=document.createElement('span');pl.className='play';pl.setAttribute('aria-hidden','true');f.append(pl);i.alt='Видео: '+label[s];i.style.cursor='pointer'}
+      if(admin&&!p.drive){const d=document.createElement('button');d.className='del';d.textContent='Удалить';
         d.onclick=async()=>{if(confirm('Удалить это фото?')){try{await deleteObject(ref(storage,p.path));render()}catch(e){toast('Не удалось удалить фото.')}}};
         f.append(d)}
       g.append(f);
@@ -284,15 +301,19 @@ async function render(){
     }else if(!list.length){box.className='note rv';box.textContent='Фото скоро появятся.';g.after(box)}
   });
 }
-function show(list,i){cur=list;idx=(i+list.length)%list.length;lbi.src=cur[idx];lbi.style.animation='none';void lbi.offsetWidth;lbi.style.animation='';lb.classList.add('on')}
+function show(list,i){cur=list;idx=(i+list.length)%list.length;const it=cur[idx];
+  if(it.video){lbi.style.display='none';lbf.style.display='block';lbf.src=it.src}
+  else{lbf.style.display='none';lbf.src='about:blank';lbi.style.display='';lbi.src=it.src;lbi.style.animation='none';void lbi.offsetWidth;lbi.style.animation=''}
+  lb.classList.add('on')}
+function closeLb(){lb.classList.remove('on');lbf.src='about:blank'}
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{target=b.dataset.add;file.click()});
 file.onchange=()=>{addFiles(file.files,target);file.value=''};
-document.getElementById('x').onclick=()=>lb.classList.remove('on');
+document.getElementById('x').onclick=closeLb;
 document.getElementById('p').onclick=()=>show(cur,idx-1);
 document.getElementById('q').onclick=()=>show(cur,idx+1);
-lb.onclick=e=>{if(e.target===lb)lb.classList.remove('on')};
+lb.onclick=e=>{if(e.target===lb)closeLb()};
 addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;
-  if(e.key==='Escape')lb.classList.remove('on');
+  if(e.key==='Escape')closeLb();
   if(e.key==='ArrowLeft')show(cur,idx-1);if(e.key==='ArrowRight')show(cur,idx+1)});
 
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
