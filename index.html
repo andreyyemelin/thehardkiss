@@ -164,6 +164,10 @@ transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8
 .folder:hover .go{background:var(--gold);color:#120709}
 .folder:hover .go svg{transform:translateX(5px)}
 @media(max-width:760px){.folder{grid-template-columns:1fr;padding:1.8rem;gap:1.2rem}.go{justify-self:start}}
+.idle{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;font:600 .82rem Manrope,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);background:#120709cc;border:1px solid var(--line);border-radius:99px;padding:.3rem .9rem;backdrop-filter:blur(8px);pointer-events:none;transition:color .3s,border-color .3s}
+.idle.warn{color:#ff8a98;border-color:var(--accent);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.55}}
+@media(max-width:600px){.idle{left:12px;transform:none}}
 </style>
 </head>
 <body class="locked">
@@ -182,6 +186,7 @@ transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8
   </form>
 </div>
 <div id="prog"></div>
+<div id="idle" class="idle" role="timer" title="Автоматический выход при бездействии">Выход через 15:00</div>
 <div class="bar"><b>The HARDKISS</b><nav><a href="#meet">Meet &amp; Greet</a><a href="#concert">Концерт</a><button class="lo" id="out" type="button">Выйти</button></nav></div>
 
 <header class="hero">
@@ -210,7 +215,7 @@ transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8
   <div class="grid" id="g-concert"></div>
 </section>
 
-<footer><strong>Спасибо за этот вечер</strong>Фото хранятся в облаке и доступны с любого устройства.<br><small style="opacity:.5">Версия 14</small></footer>
+<footer><strong>Спасибо за этот вечер</strong>Фото хранятся в облаке и доступны с любого устройства.<br><small style="opacity:.5">Версия 15</small></footer>
 
 <div id="toast" role="status"></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
@@ -337,6 +342,24 @@ document.querySelectorAll('.head,.tools,footer,.count,.folder').forEach(e=>{if(!
 const bar=document.querySelector('.bar'),prog=document.getElementById('prog');let ly=0;
 addEventListener('scroll',()=>{const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
   prog.style.transform='scaleX('+(h>0?y/h:0)+')';bar.classList.toggle('solid',y>40);bar.classList.toggle('hide',y>ly&&y>300);ly=y},{passive:true});
+/* ---- Автовыход при бездействии ---- */
+const IDLE=15*60*1000,LK='hkLast',idleEl=document.getElementById('idle');
+let tick=null,lastW=0;
+const getLast=()=>{try{return +localStorage.getItem(LK)||0}catch(e){return 0}};
+const setLast=t=>{try{localStorage.setItem(LK,String(t))}catch(e){}};
+function touch(){const n=Date.now();if(n-lastW<1000)return;lastW=n;setLast(n)}
+['pointerdown','pointermove','keydown','scroll','wheel','touchstart','click'].forEach(ev=>addEventListener(ev,touch,{passive:true,capture:true}));
+const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function checkIdle(){
+  const left=IDLE-(Date.now()-(getLast()||Date.now()));
+  idleEl.textContent='Выход через '+fmt(left);idleEl.classList.toggle('warn',left<60000);
+  if(left<=0)idleOut();
+}
+function startIdle(){stopIdle();checkIdle();tick=setInterval(checkIdle,1000)}
+function stopIdle(){clearInterval(tick);tick=null}
+async function idleOut(){stopIdle();setLast(0);try{await signOut(auth)}catch(e){console.error(e)}setErr('Вы вышли из аккаунта из-за 15 минут бездействия. Войдите снова.',true)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tick)checkIdle()});
+
 /* ---- Вход ---- */
 const gf=document.getElementById('gf'),ge=document.getElementById('gerr'),gs=document.getElementById('gsub'),
   emI=document.getElementById('em'),pwI=document.getElementById('pw');
@@ -346,14 +369,14 @@ document.getElementById('eye').onclick=e=>{const h=pwI.type==='password';pwI.typ
 gf.onsubmit=async e=>{e.preventDefault();const em=emI.value.trim(),p=pwI.value;
   if(!em||!p){setErr('Введите email и пароль.');return}
   gs.disabled=true;setErr('');
-  try{await signInWithEmailAndPassword(auth,em,p)}
+  setLast(Date.now());try{await signInWithEmailAndPassword(auth,em,p)}
   catch(er){console.error(er);setErr(errs[er.code]||'Не удалось войти. Попробуйте ещё раз.')}
   gs.disabled=false};
 document.getElementById('gforgot').onclick=async()=>{const em=emI.value.trim();
   if(!em){setErr('Введите email, и мы отправим письмо для сброса пароля.');emI.focus();return}
   try{await sendPasswordResetEmail(auth,em);setErr('Письмо для сброса пароля отправлено на '+em+'.',true)}
   catch(er){console.error(er);setErr(er.code==='auth/user-not-found'?'Этот email не найден в системе.':er.code==='auth/invalid-email'?'Проверьте адрес электронной почты.':errs[er.code]||'Не удалось отправить письмо.')}};
-document.getElementById('out').onclick=()=>signOut(auth);
+document.getElementById('out').onclick=()=>{stopIdle();setLast(0);signOut(auth)};
 
 /* ---- Вход по одноразовой ссылке ---- */
 const SITE_URL=''; // публичный адрес сайта, например 'https://thehardkiss-concert-bratislava.web.app/' (должен быть в Authorized domains). Пусто = текущий адрес
@@ -377,14 +400,18 @@ lkB.onclick=async()=>{
   let em=null;try{em=localStorage.getItem('hkEmail')}catch(e){}
   if(!em)em=prompt('Подтвердите email, на который пришла ссылка:');
   if(!em)return;
-  try{await signInWithEmailLink(auth,em.trim(),location.href);try{localStorage.removeItem('hkEmail')}catch(e){}}
+  setLast(Date.now());try{await signInWithEmailLink(auth,em.trim(),location.href);try{localStorage.removeItem('hkEmail')}catch(e){}}
   catch(er){console.error(er);setErr(errs[er.code]||'Не удалось войти по ссылке.')}
   try{history.replaceState(null,'',here)}catch(e){}
 })();
 onAuthStateChanged(auth,u=>{
   document.body.classList.add('ready');
-  if(u){document.body.classList.remove('locked');pwI.value='';render()}
-  else{document.body.classList.add('locked');const gc=document.getElementById('g-concert');if(gc)gc.innerHTML=''}
+  if(u){
+    const l=getLast();
+    if(l&&Date.now()-l>IDLE){setLast(0);signOut(auth);setErr('Сессия завершена из-за бездействия. Войдите снова.',true);return}
+    setLast(Date.now());document.body.classList.remove('locked');pwI.value='';render();startIdle();
+  }
+  else{stopIdle();document.body.classList.add('locked');const gc=document.getElementById('g-concert');if(gc)gc.innerHTML=''}
 });
 </script>
 </body>
